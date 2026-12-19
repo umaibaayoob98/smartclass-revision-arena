@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartClass — Revision Arena</title>
+<style>
+:root{--bg:#10132b;--panel:#1b2042;--panel2:#252b55;--ink:#f7f7ff;--muted:#b8bddb;--purple:#9277ff;--pink:#ff69b4;--cyan:#58d8e8;--green:#56d99a;--yellow:#ffd166;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 10%,#34306b 0,transparent 32%),radial-gradient(circle at 90% 90%,#42224f 0,transparent 30%),var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:13px;padding:12px 17px;font-weight:700;color:#15152a;background:linear-gradient(120deg,var(--cyan),#9cf0df);transition:.15s}button:hover{transform:translateY(-1px);filter:brightness(1.07)}button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.secondary{background:#343b70;color:white;border:1px solid #59619b}.pink{background:linear-gradient(120deg,var(--pink),#ff9a8e);color:#28152a}.gold{background:linear-gradient(120deg,var(--yellow),#ffad66);color:#34220a}.green{background:linear-gradient(120deg,var(--green),#a4f1bb);color:#103322}.danger{background:#66364d;color:white}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;border-bottom:1px solid #ffffff1c;gap:15px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,var(--purple),var(--pink));display:grid;place-items:center;font-size:25px;box-shadow:0 7px 25px #9277ff55}.brand h1{font-size:21px;margin:0}.brand small{color:var(--muted);letter-spacing:2px;font-size:10px}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}.header-actions button{padding:10px 13px;font-size:13px}
+main{max-width:1300px;margin:0 auto;padding:24px 4vw 45px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:20px}.toolbar select,.toolbar input,.field{background:#20264b;color:white;border:1px solid #50598e;border-radius:11px;padding:12px}
+.toolbar label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:18px}
+.card{background:linear-gradient(145deg,#20264b,#191e3c);border:1px solid #ffffff20;border-radius:22px;padding:22px;box-shadow:0 14px 40px #05071755}
+.stage{min-height:510px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.stage:before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#9277ff13;right:-100px;top:-110px;pointer-events:none}
+.stage-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px}
+.pill{background:#343b70;border:1px solid #59619b;padding:7px 11px;border-radius:99px;font-size:12px;color:#e6e7ff}
+.progress{height:8px;background:#34395f;border-radius:99px;margin:17px 0 25px;overflow:hidden}.progress div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple),var(--pink));width:0%;transition:.3s}
+.question-kicker{text-transform:uppercase;letter-spacing:2px;color:var(--cyan);font-size:12px;font-weight:bold;margin:5px 0 10px}
+.question{font-size:clamp(25px,3.2vw,42px);line-height:1.2;margin:0 0 24px;max-width:900px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.answer{min-height:76px;text-align:left;background:#2a315e;border:1px solid #56609a;color:white;border-radius:15px;padding:17px;display:flex;gap:13px;align-items:center;font-size:clamp(15px,1.5vw,19px)}
+.answer .letter{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#48518b;display:grid;place-items:center;font-weight:800}
+.answer.selected{outline:3px solid var(--yellow);background:#514b67}.answer.correct{background:#155b4b;border-color:var(--green)}.answer.wrong{background:#713c50;border-color:var(--red)}
+.feedback{margin-top:18px;padding:16px;border-radius:14px;background:#183e3c;border:1px solid #3a9d7b;display:none;line-height:1.5}.feedback.show{display:block}.feedback strong{color:#8ef0c2}
+.stage-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:22px}
+.controls{display:flex;gap:9px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:15px}.side h3{margin:0 0 12px;font-size:16px}.score-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff17}.score-row:last-child{border:0}.team-name{display:flex;gap:9px;align-items:center}.dot{width:11px;height:11px;border-radius:50%}.score{font-size:22px;font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums}
+.timer-wrap{text-align:center}.timer{font-size:47px;font-weight:900;letter-spacing:1px;margin:5px}.timer-label{color:var(--muted);font-size:12px}.timer-actions{display:flex;gap:8px;justify-content:center;margin-top:12px}.timer-actions button{padding:9px 12px}
+.welcome{display:none;text-align:center;margin:auto;max-width:650px}.welcome.show{display:block}.welcome .big{font-size:70px}.welcome h2{font-size:34px;margin:8px}.welcome p{color:var(--muted);line-height:1.6}
+.modal{position:fixed;inset:0;background:#050716cc;display:none;place-items:center;padding:18px;z-index:10}.modal.open{display:grid}.modal-box{background:#20264b;border:1px solid #6972a9;border-radius:20px;padding:24px;width:min(650px,100%);max-height:90vh;overflow:auto}.modal-box h2{margin-top:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}.form-grid input,.form-grid select,.form-grid textarea{width:100%;background:#121832;color:white;border:1px solid #56609a;border-radius:10px;padding:11px}.form-grid textarea{min-height:75px;resize:vertical}.span2{grid-column:span 2}.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}
+.notice{color:var(--muted);font-size:12px;line-height:1.5}.tiny{font-size:11px;color:var(--muted)}.team-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.team-buttons button{padding:10px;font-size:12px}
+.end-screen{display:none;text-align:center;margin:auto}.end-screen.show{display:block}.end-screen .big{font-size:70px}
+footer{text-align:center;color:#8188b4;font-size:11px;padding:20px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.stage{min-height:570px}}
+@media(max-width:560px){.answers{grid-template-columns:1fr}.side{grid-template-columns:1fr}.card{padding:17px}.stage{min-height:650px}.question{font-size:26px}.form-grid{grid-template-columns:1fr}.span2{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">⚡</div><div><h1>SMARTCLASS <span style="color:#ff8bc9">ARENA</span></h1><small>THINK • DISCUSS • ANSWER • CELEBRATE</small></div></div>
+ <div class="header-actions">
+  <button class="secondary" onclick="openEditor()">＋ Add question</button>
+  <button class="secondary" onclick="exportQuestions()">⬇ Export questions</button>
+  <button class="secondary" onclick="document.getElementById('importFile').click()">⬆ Import questions</button>
+  <input id="importFile" type="file" accept=".json" hidden onchange="importQuestions(event)">
+  <button class="pink" onclick="resetGame()">↻ New round</button>
+ </div>
+</header>
+<main>
+ <div class="toolbar">
+  <label>CLASS
+   <select id="classSelect" onchange="changeClass()">
+    <option>Grade 6 English</option><option>Grade 7 English</option><option>Grade 6 Social Studies</option><option>My Revision Set</option>
+   </select>
+  </label>
+  <label>ROUND
+   <select id="roundSelect" onchange="changeRound()">
+    <option value="all">All questions</option><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="reading">Reading</option><option value="writing">Writing skills</option><option value="social">Social Studies</option>
+   </select>
+  </label>
+  <label>MODE
+   <select id="modeSelect"><option value="teams">Team challenge</option><option value="whole">Whole-class practice</option></select>
+  </label>
+  <button class="gold" onclick="pickTeam()">🎲 Pick a team</button>
+  <span id="pickedTeam" class="pill">Ready to play!</span>
+ </div>
+
+ <div class="layout">
+  <section class="card stage">
+   <div id="game">
+    <div class="stage-top"><span class="pill" id="subjectPill">GRADE 6 ENGLISH</span><span id="questionCount">Question 1 of 5</span></div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <div class="question-kicker" id="category">LET'S REVISE</div>
+    <h2 class="question" id="questionText">Welcome to Revision Arena!</h2>
+    <div class="answers" id="answerArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="stage-bottom">
+     <span class="tiny" id="instruction">Discuss with your team, then choose an answer.</span>
+     <div class="controls">
+      <button class="secondary" id="revealBtn" onclick="revealAnswer()">👀 Reveal answer</button>
+      <button id="nextBtn" onclick="nextQuestion()">Next question →</button>
+     </div>
+    </div>
+   </div>
+   <div class="welcome" id="welcome">
+    <div class="big">🎯</div><h2>Ready, class?</h2><p>Think together, discuss your ideas and take turns answering. Your teacher controls the screen. No student devices are needed.</p><button onclick="startGame()">Start revision →</button>
+   </div>
+   <div class="end-screen" id="endScreen"><div class="big">🏆</div><h2>Round complete!</h2><p id="endMessage"></p><button onclick="resetGame()">Play another round ↻</button></div>
+  </section>
+
+  <aside class="side">
+   <section class="card">
+    <h3>🏆 Team scoreboard</h3>
+    <div id="scores"></div>
+    <div class="team-buttons" style="margin-top:14px">
+     <button class="green" onclick="awardPoint(1)">+1 Team 1</button>
+     <button class="pink" onclick="awardPoint(2)">+1 Team 2</button>
+     <button class="gold" onclick="awardPoint(3)">+1 Team 3</button>
+     <button class="secondary" onclick="awardPoint(4)">+1 Team 4</button>
+    </div>
+    <p class="tiny">Award points after students answer aloud or explain their thinking.</p>
+   </section>
+   <section class="card timer-wrap">
+    <h3>⏱ Think time</h3><div class="timer" id="timer">00:20</div><div class="timer-label">LET EVERYONE THINK!</div>
+    <div class="timer-actions"><button class="green" onclick="startTimer()">Start</button><button class="secondary" onclick="pauseTimer()">Pause</button><button class="secondary" onclick="resetTimer()">Reset</button></div>
+    <div style="display:flex;gap:7px;justify-content:center;margin-top:12px"><button class="secondary" onclick="setTimer(10)">10s</button><button class="secondary" onclick="setTimer(20)">20s</button><button class="secondary" onclick="setTimer(30)">30s</button></div>
+   </section>
+   <section class="card">
+    <h3>🎲 Classroom picker</h3><p class="notice">Use this to choose a team fairly. Students can answer from their seats or at the board.</p>
+    <button class="gold" style="width:100%" onclick="pickTeam()">Pick a team</button>
+    <div id="pickerResult" style="text-align:center;font-size:19px;font-weight:bold;margin-top:12px;color:var(--yellow)">Who's next?</div>
+   </section>
+  </aside>
+ </div>
+ <p class="notice" style="margin-top:18px">Teacher-controlled display • Works offline in a modern browser • Questions and scores stay on this device unless exported.</p>
+</main>
+<footer>SMARTCLASS ARENA • Made for lively classroom revision</footer>
+
+<div class="modal" id="editor">
+ <div class="modal-box">
+  <h2>＋ Add a revision question</h2>
+  <p class="notice">Create your own question and answer set. It will be saved in this browser.</p>
+  <div class="form-grid">
+   <label>Class<select id="fClass"><option>Grade 6 English</option><option>Grade 7 English</option><option>Grade 6 Social Studies</option><option>My Revision Set</option></select></label>
+   <label>Category<select id="fCategory"><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="reading">Reading</option><option value="writing">Writing skills</option><option value="social">Social Studies</option></select></label>
+   <label class="span2">Question<textarea id="fQuestion" placeholder="Type your question..."></textarea></label>
+   <label>Option A<input id="fA" placeholder="First answer"></label><label>Option B<input id="fB" placeholder="Second answer"></label>
+   <label>Option C<input id="fC" placeholder="Third answer (optional)"></label><label>Option D<input id="fD" placeholder="Fourth answer (optional)"></label>
+   <label>Correct option<select id="fCorrect"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+   <label>Explanation<input id="fExplain" placeholder="Explain the answer"></label>
+  </div>
+  <div class="modal-actions"><button class="secondary" onclick="closeEditor()">Cancel</button><button onclick="saveQuestion()">Save question</button></div>
+ </div>
+</div>
+
+<script>
+const starter = [
+ {cls:"Grade 6 English",cat:"grammar",q:"Which sentence contains a simile?",a:["The classroom was a zoo.","Her smile was sunshine.","He ran like the wind.","The stars danced."],c:2,e:"A simile compares two things using like or as."},
+ {cls:"Grade 6 English",cat:"grammar",q:"Which word is an adverb of manner?",a:["Gentle","Gently","Gentleness","Gentler"],c:1,e:"Gently tells us how an action is performed."},
+ {cls:"Grade 6 English",cat:"grammar",q:"Which sentence contains personification?",a:["The wind whispered through the trees.","She is as brave as a lion.","The bag is heavy.","He is a shining star."],c:0,e:"Personification gives a human action or quality to something non-human."},
+ {cls:"Grade 6 English",cat:"vocabulary",q:"What does 'soaring' mean?",a:["Moving very slowly","Flying or rising high","Hiding carefully","Falling suddenly"],c:1,e:"Soaring means flying or rising high in the air."},
+ {cls:"Grade 6 English",cat:"grammar",q:"Which sentence uses the simple past tense?",a:["She walks to school.","She is walking to school.","She walked to school.","She will walk to school."],c:2,e:"Walked is the simple past form of walk."},
+ {cls:"Grade 7 English",cat:"writing",q:"What is wordiness in writing?",a:["Using more words than necessary","Using precise vocabulary","Organising ideas clearly","Using correct punctuation"],c:0,e:"Wordiness makes writing longer than it needs to be."},
+ {cls:"Grade 7 English",cat:"writing",q:"Which phrase is redundant?",a:["Unexpected surprise","Bright light","Tall building","Quiet room"],c:0,e:"A surprise is already unexpected, so the phrase repeats an idea."},
+ {cls:"Grade 7 English",cat:"grammar",q:"Which sentence is a complex sentence?",a:["The bell rang.","I read and she wrote.","Although it was late, we continued reading.","The girls sang."],c:2,e:"A complex sentence contains an independent clause and a dependent clause."},
+ {cls:"Grade 7 English",cat:"vocabulary",q:"What does 'obligation' mean?",a:["A responsibility or duty","A sudden celebration","A personal preference","A difficult puzzle"],c:0,e:"An obligation is something a person is required or expected to do."},
+ {cls:"Grade 7 English",cat:"grammar",q:"Which transition word shows contrast?",a:["Furthermore","Similarly","However","Therefore"],c:2,e:"However introduces a contrasting idea."},
+ {cls:"Grade 6 Social Studies",cat:"social",q:"What is one purpose of a digital solution?",a:["To solve a problem using digital technology","To avoid using information","To make every task slower","To remove the need for planning"],c:0,e:"Digital solutions use technology to address needs or solve problems."},
+ {cls:"Grade 6 Social Studies",cat:"social",q:"Which is an example of a digital tool?",a:["A wooden ruler","A paper notebook","A spreadsheet application","A chalkboard"],c:2,e:"A spreadsheet application is a digital tool used to organise and work with data."}
+];
+let questions = JSON.parse(localStorage.getItem("smartclass_questions") || "null") || starter.concat([{"cls":"Grade 7 English","cat":"reading","q":"What does Gaiman mean when he calls fiction a “gateway drug” to reading?","a":["It leads to more reading","It is harmful","It is boring","It replaces books"],"c":0,"e":"Fiction can encourage readers to explore more books."},{"cls":"Grade 7 English","cat":"reading","q":"What does Gaiman want adults to do when children choose their own books?","a":["Ban comic books","Pick only classics","Let children choose","Stop reading aloud"],"c":2,"e":"Children should be allowed to choose books they enjoy."},{"cls":"Grade 7 English","cat":"reading","q":"Why should parents keep reading aloud to older children?","a":["To test them","To save money","To teach spelling","To bond and share stories"],"c":3,"e":"Reading aloud creates shared experiences."},{"cls":"Grade 7 English","cat":"reading","q":"How does reading fiction help people understand others?","a":["By teaching math rules","By building empathy","By memorizing dates","By avoiding feelings"],"c":1,"e":"Stories help readers imagine other people's experiences."},{"cls":"Grade 7 English","cat":"reading","q":"Why are libraries essential for a community?","a":["They sell expensive books","They offer free access to knowledge","They replace schools","They limit technology"],"c":1,"e":"Libraries make knowledge accessible."},{"cls":"Grade 7 English","cat":"reading","q":"What happens when adults call a child’s favourite book “trash”?","a":["The child reads faster","The child feels discouraged","The child writes a novel","The child loves classics"],"c":1,"e":"Criticism can discourage a child from reading."},{"cls":"Grade 7 English","cat":"reading","q":"What role does daydreaming play in Gaiman’s lecture?","a":["It wastes valuable time","It sparks imagination and progress","It stops people working","It causes confusion"],"c":1,"e":"Daydreaming can encourage imagination and creativity."},{"cls":"Grade 7 English","cat":"reading","q":"What is the likely purpose of the title “What Do Fish Have to Do with Anything?”?","a":["To teach fishing","To make readers curious","To give the ending","To hide the story"],"c":1,"e":"An unusual question title makes readers curious."},{"cls":"Grade 7 English","cat":"reading","q":"What does the blind cave fish represent in Avi’s story?","a":["Wealth","Happiness","Not seeing others’ needs","Adventure"],"c":2,"e":"The fish symbolises a lack of awareness of others' needs."},{"cls":"Grade 7 English","cat":"reading","q":"What does giving the unhoused man a nickel and cake show about Willie?","a":["He wants praise","He fears his mom","He is bored","He shows empathy"],"c":3,"e":"Willie shows care and understanding."},{"cls":"Grade 7 English","cat":"reading","q":"Which lesson does Willie’s story teach best?","a":["Caring connects people","Money is key","Fear is wise","Silence is best"],"c":0,"e":"Kindness can create connections."},{"cls":"Grade 7 English","cat":"reading","q":"Why does Willie’s mother initially ignore the man outside their apartment?","a":["She does not speak English","She is preoccupied with her own worries","She knows he is wealthy","She is rushing to a party"],"c":1,"e":"She is focused on her own worries."},{"cls":"Grade 7 English","cat":"reading","q":"What “cure” for unhappiness does the unhoused man describe?","a":["Buying expensive clothes","Moving to a bigger city","Seeing and caring for other people","Staying indoors all day"],"c":2,"e":"Helping others can bring meaning and happiness."},{"cls":"Grade 7 English","cat":"reading","q":"How does Willie change by the end of Avi’s story?","a":["He becomes angry at neighbours","He begins to notice others independently","He forgets about the man","He decides to move away"],"c":1,"e":"Willie becomes more thoughtful and aware."},{"cls":"Grade 7 English","cat":"reading","q":"What happened to women when forests disappeared in “Women and the Environment”?","a":["Fewer school places","Less firewood and water","Higher taxes","More free time"],"c":1,"e":"Deforestation made essential resources harder to find."},{"cls":"Grade 7 English","cat":"reading","q":"What was the main purpose of Wangari Maathai’s tree-planting work?","a":["Build roads","Sell timber","Restore land and help women","End all farming"],"c":2,"e":"Her work restored the environment and supported women."},{"cls":"Grade 7 English","cat":"reading","q":"Which action follows Maathai’s message that ordinary people can make a difference?","a":["Wait for help","Ignore the problem","Cut more trees","Plant trees together"],"c":3,"e":"Planting trees together is a practical way to make a difference."},{"cls":"Grade 7 English","cat":"reading","q":"What was the name of Wangari Maathai’s grassroots organization?","a":["The Blue Ocean Project","The Green Belt Movement","The Forest Timber Union","The City Park Club"],"c":1,"e":"She founded the Green Belt Movement."},{"cls":"Grade 7 English","cat":"reading","q":"How did planting trees empower rural Kenyan women?","a":["It gave them leadership roles and income","It moved them to foreign cities","It ended their need for water","It replaced local schools"],"c":0,"e":"Tree planting offered leadership and income opportunities."},{"cls":"Grade 7 English","cat":"reading","q":"What central theme connects Gaiman’s, Avi’s and Maathai’s texts?","a":["Technology solves every problem","Small, thoughtful actions improve communities","Wealth is the only measure of success","Nature cannot be restored"],"c":1,"e":"The texts show how thoughtful actions can make a positive difference."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does obligation mean?","a":["a gift","a duty","a game","a hobby"],"c":1,"e":"An obligation is a responsibility or duty."},{"cls":"Grade 7 English","cat":"vocabulary","q":"Which pair of words are antonyms?","a":["glut – scarcity","perceive – deploy","nuance – repository","snobbery – glut"],"c":0,"e":"Glut means an excessive amount; scarcity means a shortage."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What is closest in meaning to pestering?","a":["praising","helping","bothering","ignoring"],"c":2,"e":"Pestering means repeatedly bothering someone."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does preoccupied mean?","a":["very happy","fast asleep","angry","deep in thought"],"c":3,"e":"Preoccupied means absorbed in thought or worry."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does mobilized mean?","a":["ignored","organized for action","discouraged","paid"],"c":1,"e":"Mobilized means organized people or resources to take action."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does repository mean?","a":["a storage place","a loud stadium","a temporary tent","a private bank"],"c":0,"e":"A repository is a place where things are stored."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does snobbery mean?","a":["acting superior to others","sharing freely with neighbours","reading quietly at night","writing creative stories"],"c":0,"e":"Snobbery is believing you are superior to others."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does perceive mean?","a":["forget completely","notice or understand","argue against","hide away"],"c":1,"e":"Perceive means to notice or become aware of something."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does deploy mean?","a":["waste","send out and use effectively","lock up","cancel"],"c":1,"e":"Deploy means to send out or put resources into use."},{"cls":"Grade 7 English","cat":"vocabulary","q":"Which word is an antonym for scarcity?","a":["shortage","lack","abundance","dryness"],"c":2,"e":"Abundance means a plentiful supply."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does nuance mean?","a":["a loud shout","a subtle shade of meaning","a major mistake","a quick exit"],"c":1,"e":"A nuance is a small or subtle difference in meaning."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does glut mean?","a":["an excessive amount","a tiny drop","a dry spell","a sudden freeze"],"c":0,"e":"A glut is an excessive amount."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does empower mean?","a":["take away rights","give confidence and ability","confuse with rules","ignore requests"],"c":1,"e":"Empower means to give someone ability or confidence."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does deforestation mean?","a":["planting new parks","clearing away forests","watering crops","protecting wildlife"],"c":1,"e":"Deforestation is the clearing or removal of forests."},{"cls":"Grade 7 English","cat":"vocabulary","q":"What does empathy mean?","a":["understanding others’ feelings","feeling bored at work","seeking attention","avoiding responsibility"],"c":0,"e":"Empathy is understanding another person's feelings."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence follows the pattern “The nurse gave the boy some water”?","a":["He drank water.","He was thirsty.","She gave him food.","He slept."],"c":2,"e":"The pattern is subject–verb–indirect object–direct object."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence has a linking verb followed by a predicate adjective?","a":["He ran fast.","He felt tired.","He ate lunch.","He played football."],"c":1,"e":"Felt is a linking verb; tired describes the subject."},{"cls":"Grade 7 English","cat":"grammar","q":"Which pattern is used in “Mr. Haddad lent Yousef a packet of seeds”?","a":["S–V–DO","S–V–IO–DO","S–LV–PA","S–LV–PN"],"c":1,"e":"Yousef is the indirect object; a packet of seeds is the direct object."},{"cls":"Grade 7 English","cat":"grammar","q":"How does leader function in “Wangari Maathai became a leader in Kenya”?","a":["Predicate nominative","Predicate adjective","Indirect object","Direct object"],"c":0,"e":"Leader renames the subject after the linking verb became."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence turns “You should plant trees” into a command?","a":["Plant trees.","Did you plant trees?","What tall trees!","He plants trees."],"c":0,"e":"An imperative sentence gives a command."},{"cls":"Grade 7 English","cat":"grammar","q":"Which exclamatory sentence is punctuated correctly?","a":["What a goal.","Did he score!","What a goal!","Did he score?"],"c":2,"e":"An exclamatory sentence ends with an exclamation mark."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence is interrogative?","a":["Open the wooden cabinet.","How tall those sunflowers grew!","Did you return the seeds?","The library opens every Saturday."],"c":2,"e":"An interrogative sentence asks a question."},{"cls":"Grade 7 English","cat":"grammar","q":"What type of sentence is “Please return the seeds in the fall”?","a":["Declarative","Interrogative","Exclamatory","Imperative"],"c":3,"e":"It gives a polite command, so it is imperative."},{"cls":"Grade 7 English","cat":"grammar","q":"Which series is punctuated correctly?","a":["Pens books, bags","Pens, books, and, bags","Pens books bags","Pens, books, and bags"],"c":3,"e":"Commas separate items in a series."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence is punctuated correctly?","a":["He ran, fast.","He was kind, brave, and honest.","He, smiled.","He ate, lunch."],"c":1,"e":"Commas correctly separate the adjectives in the series."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence punctuates the items in a series correctly?","a":["The cabinet held tomatoes mint, and sunflowers.","The cabinet held, tomatoes, mint, and sunflowers.","The cabinet held tomatoes, mint, and, sunflowers.","The cabinet held tomatoes, mint, and sunflowers."],"c":3,"e":"Commas separate tomatoes, mint and sunflowers."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence punctuates a series of actions correctly?","a":["Neighbors stopped, chatted, and shared seeds.","Neighbors stopped chatted, and shared seeds.","Neighbors, stopped, chatted and shared seeds.","Neighbors stopped, chatted, and, shared seeds."],"c":0,"e":"Commas separate the three actions."},{"cls":"Grade 7 English","cat":"grammar","q":"Which revision of “Ali was tired. He kept running.” adds sentence variety?","a":["Though tired, Ali ran on.","Ali was tired, he ran.","Tired. Running.","Ali ran and ran."],"c":0,"e":"The introductory phrase creates a varied sentence structure."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence correctly fixes the run-on “The forest disappeared the rivers dried up”?","a":["The forest disappeared, the rivers dried up.","When the forest disappeared, the rivers dried up.","The forest disappeared rivers dried up.","Disappeared forest, dried rivers."],"c":1,"e":"The dependent clause is correctly joined to the main clause."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence begins with a prepositional phrase?","a":["Neighbors stopped and chatted.","By midsummer, golden flowers towered above the sidewalk.","Golden flowers towered and bloomed.","Yousef planted seeds and watered them."],"c":1,"e":"By midsummer is an introductory prepositional phrase."},{"cls":"Grade 7 English","cat":"grammar","q":"Which sentence uses commas correctly in a compound sentence?","a":["Willie bought a cake, and he gave it to the man.","Willie bought a cake and, he gave it to the man.","Willie, bought a cake and he gave it to the man.","Willie bought, a cake, and he gave it to the man."],"c":0,"e":"Use a comma before the conjunction joining two independent clauses."},{"cls":"Grade 7 English","cat":"grammar","q":"Which pair is spelled correctly?","a":["recieved, seperate","received, seperate","received, separate","recieved, separate"],"c":2,"e":"The correct spellings are received and separate."},{"cls":"Grade 7 English","cat":"grammar","q":"Which group is spelled correctly?","a":["enviroment, library, goverment","environment, library, government","environment, libary, government","enviroment, libary, goverment"],"c":1,"e":"The correct spellings are environment, library and government."},{"cls":"Grade 7 English","cat":"grammar","q":"Which word is spelled correctly?","a":["recieve","beleive","cheif","believe"],"c":3,"e":"Believe is the correctly spelled word."},{"cls":"Grade 7 English","cat":"grammar","q":"What is the correct plural of library?","a":["librarys","libraryes","libraries","libraris"],"c":2,"e":"Change consonant + y to ies."},{"cls":"Grade 7 English","cat":"reading","q":"What is the main idea of the seed-library passage?","a":["Gardening skills","Community through sharing","Closing libraries","Growing flowers"],"c":1,"e":"Sharing seeds helps neighbours connect and strengthens the community."},{"cls":"Grade 7 English","cat":"reading","q":"What does towered mean in the passage?","a":["Hid","Shrunk","Fell","Rose high"],"c":3,"e":"Towered means rose or grew high."},{"cls":"Grade 7 English","cat":"reading","q":"Why are borrowers asked to return new seeds?","a":["To replenish supplies","To earn money","To stop planting","To empty the cabinet"],"c":0,"e":"Returning seeds replenishes the supply for other borrowers."},{"cls":"Grade 7 English","cat":"reading","q":"What happened after Yousef planted the sunflower seeds?","a":["The library closed.","Mr. Haddad left.","Neighbours connected.","Plants died."],"c":2,"e":"The flowers encouraged neighbours to stop and chat."},{"cls":"Grade 7 English","cat":"reading","q":"What does “Nothing here is ever used up—it only grows” mean?","a":["Cabinets stay locked.","Sharing increases resources.","Planting is harmful.","Only books matter."],"c":1,"e":"Sharing and returning seeds allows the supply to grow."},{"cls":"Grade 7 English","cat":"reading","q":"What is the name of Omar’s best friend?","a":["Mark","Samir","Fahad","John"],"c":1,"e":"Omar missed his best friend Samir."},{"cls":"Grade 7 English","cat":"reading","q":"When did Samir move away?","a":["October","November","June","September"],"c":3,"e":"The passage says Samir moved away in September."},{"cls":"Grade 7 English","cat":"reading","q":"What did Omar find on Samir’s old desk?","a":["A cup","A letter","A mobile phone","A bag"],"c":1,"e":"Omar found a letter on the desk."},{"cls":"Grade 7 English","cat":"reading","q":"Why did Omar never talk about missing Samir?","a":["He thought sharing feelings was a weakness.","He was shy.","He was cruel.","He was unkind."],"c":0,"e":"Omar believed sharing feelings showed weakness."},{"cls":"Grade 7 English","cat":"reading","q":"What is the central idea of the passage about Omar and Samir?","a":["Weakness","Words can carry friendship across distance","School rules","Writing skill"],"c":1,"e":"Writing helps Omar express feelings and maintain the friendship."}]);
+let scores=[0,0,0,0], index=0, selected=-1, revealed=false, remaining=20, timerId=null, running=false;
+const colors=["#56d99a","#ff69b4","#ffd166","#58d8e8"];
+const $=id=>document.getElementById(id);
+function saveLocal(){localStorage.setItem("smartclass_questions",JSON.stringify(questions))}
+function currentClass(){return $("classSelect").value}
+function filtered(){let cls=currentClass(), round=$("roundSelect").value;return questions.filter(q=>(q.cls===cls||cls==="My Revision Set"&&q.cls==="My Revision Set")&&(round==="all"||q.cat===round))}
+function startGame(){$("welcome").classList.remove("show");$("endScreen").classList.remove("show");$("game").style.display="block";index=0;showQuestion()}
+function changeClass(){index=0;showQuestion()}
+function changeRound(){index=0;showQuestion()}
+function changeRoundLabel(cat){return ({grammar:"GRAMMAR CHALLENGE",vocabulary:"VOCABULARY CHALLENGE",reading:"READING CHALLENGE",writing:"WRITING SKILLS",social:"SOCIAL STUDIES"})[cat]||"REVISION CHALLENGE"}
+function showQuestion(){
+ let list=filtered();
+ $("subjectPill").textContent=currentClass().toUpperCase();
+ if(!list.length){$("game").style.display="none";$("welcome").classList.add("show");$("welcome").querySelector("h2").textContent="No questions in this set yet";$("welcome").querySelector("p").textContent="Add your own questions using the Add question button, or choose another class.";return}
+ if(index>=list.length){finish();return}
+ let q=list[index];selected=-1;revealed=false;
+ $("game").style.display="block";$("welcome").classList.remove("show");$("endScreen").classList.remove("show");
+ $("questionCount").textContent=`Question ${index+1} of ${list.length}`;
+ $("progressBar").style.width=(index/list.length*100)+"%";
+ $("category").textContent=changeRoundLabel(q.cat);
+ $("questionText").textContent=q.q;
+ $("answerArea").innerHTML="";
+ q.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.innerHTML=`<span class="letter">${"ABCD"[i]}</span><span>${escapeHtml(a)}</span>`;b.onclick=()=>selectAnswer(i);$("answerArea").appendChild(b)});
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("instruction").textContent="Discuss with your team, then choose an answer.";
+ $("revealBtn").disabled=false;$("nextBtn").textContent=index===list.length-1?"Finish round →":"Next question →";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function selectAnswer(i){if(revealed)return;selected=i;[...$("answerArea").children].forEach((b,n)=>b.classList.toggle("selected",n===i));$("instruction").textContent=`Option ${"ABCD"[i]} selected. Discuss before revealing!`}
+function revealAnswer(){
+ let list=filtered(),q=list[index];if(!q)return;revealed=true;
+ [...$("answerArea").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===selected)b.classList.add("wrong")});
+ let f=$("feedback");f.className="feedback show";f.innerHTML=`<strong>${selected===q.c?"✓ Correct! Well done!":"💡 Let's learn from it!"}</strong><br>Answer: <b>${"ABCD"[q.c]}. ${escapeHtml(q.a[q.c])}</b><br>${escapeHtml(q.e||"Discuss why this is the best answer.")}`;
+ $("instruction").textContent="Award a point to the team that answered or explained.";
+ $("revealBtn").disabled=true;
+}
+function nextQuestion(){if(!revealed){revealAnswer();return}index++;showQuestion()}
+function finish(){ $("game").style.display="none";$("endScreen").classList.add("show");$("progressBar").style.width="100%";let top=Math.max(...scores),w=scores.map((s,i)=>s===top?`Team ${i+1}`:null).filter(Boolean);$("endMessage").textContent=`Final scores: ${scores.map((s,i)=>`Team ${i+1}: ${s}`).join(" • ")}. ${top?`Top score: ${w.join(" & ")}!`:"Great effort, everyone!"}`}
+function resetGame(){scores=[0,0,0,0];renderScores();index=0;resetTimer();$("endScreen").classList.remove("show");$("welcome").classList.remove("show");showQuestion()}
+function renderScores(){$("scores").innerHTML=scores.map((s,i)=>`<div class="score-row"><span class="team-name"><span class="dot" style="background:${colors[i]}"></span>Team ${i+1}</span><span class="score">${s}</span></div>`).join("")}
+function awardPoint(n){scores[n-1]++;renderScores();$("pickedTeam").textContent=`+1 point to Team ${n}`}
+function pickTeam(){let n=Math.floor(Math.random()*4)+1;$("pickedTeam").textContent=`🎉 Team ${n} is up!`;$("pickerResult").textContent=`Team ${n}, you're up!`}
+function setTimer(n){pauseTimer();remaining=n;renderTimer()}
+function renderTimer(){$("timer").textContent=`00:${String(remaining).padStart(2,"0")}`}
+function startTimer(){if(running)return;running=true;timerId=setInterval(()=>{remaining--;renderTimer();if(remaining<=0){pauseTimer();$("timer").textContent="TIME!";$("pickerResult").textContent="⏰ Time to answer!"}},1000)}
+function pauseTimer(){running=false;if(timerId)clearInterval(timerId);timerId=null}
+function resetTimer(){pauseTimer();remaining=20;renderTimer()}
+function openEditor(){$("editor").classList.add("open")}
+function closeEditor(){$("editor").classList.remove("open")}
+function saveQuestion(){
+ let q=$("fQuestion").value.trim(),a=[$("fA").value.trim(),$("fB").value.trim(),$("fC").value.trim(),$("fD").value.trim()].filter(Boolean),c=Number($("fCorrect").value);
+ if(!q||a.length<2||c>=a.length){alert("Add a question, at least two options, and choose a correct option.");return}
+ questions.push({cls:$("fClass").value,cat:$("fCategory").value,q,a,c,e:$("fExplain").value.trim()});saveLocal();closeEditor();
+ ["fQuestion","fA","fB","fC","fD","fExplain"].forEach(id=>$(id).value="");
+ $("classSelect").value=questions[questions.length-1].cls;index=0;showQuestion();alert("Question saved!");
+}
+function exportQuestions(){let blob=new Blob([JSON.stringify(questions,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="smartclass-revision-questions.json";a.click();URL.revokeObjectURL(url)}
+function importQuestions(ev){let file=ev.target.files[0];if(!file)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();questions=data;saveLocal();index=0;showQuestion();alert("Question set imported!")}catch(e){alert("That file could not be read. Please use a SmartClass JSON export.")}};r.readAsText(file);ev.target.value=""}
+renderScores();renderTimer();showQuestion();
+</script>
+</body>
+</html>
